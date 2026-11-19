@@ -160,3 +160,42 @@ Andere Teile des Services wurden nicht geändert.
 Verifikation nach der Korrektur am 19.11.2026: `make test` erfolgreich,
 **56 Tests, 0 Failures, 0 Errors, 0 Skipped**. Davon entfallen 11 auf
 `GradeServiceTest` (vier bisherige und sieben neue Testausführungen).
+
+## Aufgabe 5: Controller Tests
+
+Die neue Klasse `GradeControllerTest` verwendet `@WebMvcTest(GradeController.class)`.
+`MockMvc` führt Anfragen durch die Spring-Web-Schicht aus; `@MockitoBean`
+ersetzt den Service. Die Datenbank und die echte Geschäftslogik werden dabei
+nicht gestartet.
+
+Geprüft werden:
+
+- `POST /api/grades` mit gültigem Body: HTTP 201 und die erstellte Note mit
+  ID, Fach-ID und Wert. Auch die an den Service übergebene Anfrage wird geprüft.
+- Fehlende `subjectId` beziehungsweise fehlender `value`: jeweils HTTP 400
+  und keinerlei Service-Aufruf. Beide Fälle laufen als parametrisierter Test.
+- `GET /api/grades`: HTTP 200 und alle Felder beider vom Service gelieferten Noten.
+
+`SubjectControllerTest` wurde um fünf Tests erweitert:
+
+- Gültiges `PUT /api/subjects/1`: HTTP 200, ID und neuer Name in der Antwort
+  sowie korrekte Übergabe an den Service.
+- PUT mit unbekannter ID: Die vom gemockten Service ausgelöste Exception wird
+  als HTTP 404 ausgegeben.
+- PUT mit einem Namen aus Leerzeichen: HTTP 400 ohne Service-Aufruf.
+- Erfolgreiches DELETE: HTTP 204, leerer Antwort-Body und korrekte ID beim Service-Aufruf.
+- DELETE mit unbekannter ID: HTTP 404.
+
+Der Produktionscode musste nicht geändert werden. Die bestehenden drei
+POST-Tests für ungültige Namen bleiben für die Optimierung in Aufgabe 7 erhalten.
+
+Verifikation am 19.11.2026:
+
+```text
+mvn -f backend/pom.xml test "-Dtest=GradeControllerTest,SubjectControllerTest"
+Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Davon entfallen vier Testausführungen auf `GradeControllerTest` und 14 auf
+`SubjectControllerTest`. Für diese Aufgabe wurden gezielt beide Controller-Testklassen ausgeführt.

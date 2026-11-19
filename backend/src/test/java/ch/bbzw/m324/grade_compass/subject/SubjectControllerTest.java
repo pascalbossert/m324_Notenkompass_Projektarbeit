@@ -13,11 +13,15 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -120,6 +124,65 @@ class SubjectControllerTest {
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].name").value("Mathe"))
                 .andExpect(jsonPath("$[1].name").value("Deutsch"));
+    }
+
+    @Test
+    void put_validBody_returns200AndUpdatedSubject() throws Exception {
+        CreateSubjectRequest request = new CreateSubjectRequest("Physik");
+        when(service.update(1L, request)).thenReturn(new SubjectResponse(1L, "Physik"));
+
+        mockMvc.perform(put("/api/subjects/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Physik\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Physik"));
+
+        verify(service).update(1L, request);
+    }
+
+    @Test
+    void put_unknownId_returns404() throws Exception {
+        CreateSubjectRequest request = new CreateSubjectRequest("Physik");
+        when(service.update(99L, request))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found: 99"));
+
+        mockMvc.perform(put("/api/subjects/99")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"Physik\"}"))
+                .andExpect(status().isNotFound());
+
+        verify(service).update(99L, request);
+    }
+
+    @Test
+    void put_invalidName_returns400AndDoesNotCallService() throws Exception {
+        mockMvc.perform(put("/api/subjects/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void delete_existingId_returns204AndEmptyBody() throws Exception {
+        mockMvc.perform(delete("/api/subjects/1"))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+        verify(service).delete(1L);
+    }
+
+    @Test
+    void delete_unknownId_returns404() throws Exception {
+        doThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found: 99"))
+                .when(service).delete(99L);
+
+        mockMvc.perform(delete("/api/subjects/99"))
+                .andExpect(status().isNotFound());
+
+        verify(service).delete(99L);
     }
 
     @Test
