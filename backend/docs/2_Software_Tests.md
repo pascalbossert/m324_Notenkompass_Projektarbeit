@@ -301,3 +301,81 @@ Beide Packages erfüllen damit das Ziel von mindestens 90 % Line Coverage
 und 100 % Branch Coverage. Die verbleibende nicht ausgeführte Zeile in
 `grade` ist `Grade.setValue`. Für das Erreichen des Ziels sind keine weiteren
 Tests oder Änderungen am Produktionscode nötig.
+
+## Aufgabe 8: Integration Test mit PostgreSQL im Container
+
+### Dependencies und Aufbau
+
+Im POM wurden `org.testcontainers:testcontainers-postgresql` und
+`org.testcontainers:testcontainers-junit-jupiter` mit Scope `test` ergänzt.
+Die Version 2.0.5 wird vom vorhandenen Spring-Boot-Parent verwaltet.
+Der PostgreSQL-JDBC-Treiber war bereits vorhanden.
+
+`SubjectPostgresTest` verwendet `@SpringBootTest`, `@Testcontainers` und einen
+statischen `@Container` mit dem geforderten Image `postgres:18`.
+Der Container startet einmal für die Klasse und wird danach beendet und entfernt.
+`@DynamicPropertySource` setzt URL, Benutzer und Passwort aus dem Container
+und überschreibt damit ausschliesslich für diese Klasse die H2-Verbindung.
+Docker Compose ist für diese Testklasse deaktiviert, da Testcontainers die
+Datenbank verwaltet. Die vorhandene Anwendungsdatenbank wird nicht verwendet.
+
+`@Transactional` isoliert die Testfälle durch Rollback.
+`@DirtiesContext(AFTER_CLASS)` schliesst den Kontext nach der Klasse, damit
+keine Verbindung zum bereits beendeten Container im Kontext-Cache verbleibt.
+
+Die zwei Tests prüfen:
+
+1. Ein Fach wird mit `saveAndFlush` in PostgreSQL gespeichert. Nach Leeren
+   des Persistence-Kontexts wird es anhand seiner erzeugten ID erneut gelesen.
+   ID und Name stimmen mit dem gespeicherten Fach überein.
+2. Zwei Fächer mit exakt gleichem Namen werden gespeichert. PostgreSQL lehnt
+   das zweite INSERT durch den UNIQUE-Constraint ab; der Test erwartet
+   `DataIntegrityViolationException`. Dies prüft die Datenbankregel direkt,
+   ohne eine vorgeschaltete Service-Prüfung.
+
+### Ausführen
+
+Voraussetzung ist ein laufendes Docker mit Linux-Containern. Beim ersten Lauf
+müssen die Container-Images heruntergeladen werden können.
+
+```powershell
+# Nur die PostgreSQL-Tests, vom Hauptverzeichnis aus
+mvn -f backend/pom.xml test -Dtest=SubjectPostgresTest
+
+# Gesamte Suite einschliesslich PostgreSQL
+make test
+
+# Falls Docker nicht verfügbar ist: nur die bisherigen Tests
+mvn -f backend/pom.xml test "-Dtest=!SubjectPostgresTest"
+```
+
+`make test` benötigt ab Aufgabe 8 Docker. Die PostgreSQL-Tests werden bei
+fehlendem Docker nicht stillschweigend übersprungen.
+
+### Warum langsamer, und wann sinnvoll?
+
+Gegenüber H2 entstehen zusätzliche Kosten für Docker-Erkennung, gegebenenfalls
+Image-Download, Containerstart, PostgreSQL-Initialisierung und Verbindungen
+über TCP. Ausserdem startet dieser Test einen eigenen Spring-Kontext.
+Ein statischer Container vermeidet einen erneuten Start für jede Testmethode.
+
+Der Aufwand lohnt sich, wenn das Verhalten der Produktionsdatenbank relevant
+ist, etwa bei PostgreSQL-spezifischem SQL, Datentypen, Constraints, Migrationen
+oder Transaktionen. H2 kann trotz erfolgreicher Tests Unterschiede zu PostgreSQL
+verdecken. Schnelle Unit Tests bleiben für isolierte Geschäftslogik sinnvoll.
+
+Der erste gezielte Lauf am 19.11.2026 bestand mit **2 Tests, 0 Failures,
+0 Errors, 0 Skipped**. Die Testklasse benötigte dabei 25.07 Sekunden,
+einschliesslich des erstmaligen Image-Downloads.
+
+Abschliessende Verifikation: `make clean`, danach `make test`: **71 Tests,
+0 Failures, 0 Errors, 0 Skipped; BUILD SUCCESS**. Ohne erneuten Image-Download
+benötigte `SubjectPostgresTest` in diesem Gesamtlauf 4.784 Sekunden.
+Nach Ende des Laufs zeigte `docker ps -a --filter ancestor=postgres:18`
+keinen verbliebenen Container dieses Images.
+Coverage nach dem sauberen Gesamtlauf: `subject` 37/37 Zeilen und 6/6
+Branches (je 100 %), `grade` 35/36 Zeilen (97,22 %) und 6/6 Branches (100 %).
+
+Referenzen: [PostgreSQL-Modul](https://java.testcontainers.org/modules/databases/postgres/),
+[JUnit-Integration und Container-Lebenszyklus](https://java.testcontainers.org/test_framework_integration/junit_5/),
+[Spring Boot und dynamische Verbindungseigenschaften](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html).
