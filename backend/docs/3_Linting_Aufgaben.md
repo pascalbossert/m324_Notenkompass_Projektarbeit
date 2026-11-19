@@ -37,3 +37,10 @@ Zusätzlich wurde die rohe List in GradeService.findAll durch eine typisierte St
 Der bereits in Software Tests, Aufgabe 4, entdeckte Fehler war der **leere catch-Block in GradeService.create** (S108). Er verschluckte Repository-Exceptions und meldete dem Aufrufer scheinbar Erfolg. Der Block wurde damals entfernt; Exceptions werden weitergegeben.
 
 Ergebnis der abschliessenden Comprehensive-Analyse: **0 Backendbefunde**, weiterhin 7 Frontendbefunde. Alle 71 Tests erfolgreich. Line Coverage 96,3 %, Branch Coverage 100 %, Quality Gate OK.
+
+## 3 Tests oder Code Analyse?
+
+- **Test findet den konkreten Verhaltensfehler:** Wenn repository.save eine Exception auslöst, muss GradeService sie an den Aufrufer weitergeben. Ein Exception-Test belegt diese Eigenschaft. SonarQube erkennt zwar einen leeren catch-Block; würde derselbe Fehler etwa durch einen kommentierten catch mit Rückgabe eines scheinbaren Erfolgs verdeckt, müsste eine passende statische Regel den fachlichen Vertrag erst kennen. Ein weiterer Beispielvertrag ist die erwartete Rundung von 4.236 auf 4.24 statt Abschneiden auf 4.23.
+- **Statische Analyse findet den Wartbarkeitshinweis:** Ein ungenutzter Import (GradeController: IOException) ändert kein Laufzeitverhalten. Ein Verhaltenstest bemerkt ihn deshalb nicht; SonarQube meldet S1128.
+
+Tests führen ausgewählte Eingaben und Fehlerfälle aus und prüfen den erwarteten Vertrag. Statische Analyse betrachtet Quellcodestrukturen ohne diese Ausführung und findet unter anderem Konventions- und Wartbarkeitsprobleme. Beide haben Grenzen: Tests decken nicht jede Eingabe ab, und ein regelkonformer Code kann fachlich falsch sein. «Nur» beschreibt hier die konkreten Beispiele, keine grundsätzliche Unmöglichkeit für jedes denkbare Werkzeug.
