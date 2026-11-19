@@ -44,3 +44,15 @@ Ergebnis der abschliessenden Comprehensive-Analyse: **0 Backendbefunde**, weiter
 - **Statische Analyse findet den Wartbarkeitshinweis:** Ein ungenutzter Import (GradeController: IOException) ändert kein Laufzeitverhalten. Ein Verhaltenstest bemerkt ihn deshalb nicht; SonarQube meldet S1128.
 
 Tests führen ausgewählte Eingaben und Fehlerfälle aus und prüfen den erwarteten Vertrag. Statische Analyse betrachtet Quellcodestrukturen ohne diese Ausführung und findet unter anderem Konventions- und Wartbarkeitsprobleme. Beide haben Grenzen: Tests decken nicht jede Eingabe ab, und ein regelkonformer Code kann fachlich falsch sein. «Nur» beschreibt hier die konkreten Beispiele, keine grundsätzliche Unmöglichkeit für jedes denkbare Werkzeug.
+
+## 4 Zugangsdaten im Code
+
+Die vorgegebene AdminConfig wurde vorübergehend exakt mit dem Beispielpasswort ergänzt und analysiert. SonarQube meldete **zwei Vulnerabilities nach java:S2068 – Credentials should not be hard-coded**: an der PASSWORD-Deklaration (Zeile 8) und beim Passwortvergleich (Zeile 11). Meldung: «'PASSWORD' detected in this expression, review this potentially hard-coded password.» bzw. dieselbe Meldung mit «password».
+
+Das Quality Gate war **ERROR**, weil `new_violations=2` bei erlaubten 0 lag. Der Scanner selbst lief erfolgreich: Ein erfolgreicher Scan bedeutet nicht automatisch ein bestandenes Quality Gate.
+
+Der Korrekturvorschlag der Regel: Zugangsdaten aus einer nicht eingecheckten Konfiguration, einer Datenbank oder einem Secret Manager beziehen. Bereits veröffentlichte echte Zugangsdaten müssen ersetzt werden.
+
+Umsetzung: AdminConfig erhält das Passwort durch Spring aus `ADMIN_PASSWORD`. Ohne gesetztes oder bei leerem Passwort wird jede Anmeldung abgelehnt. Der Benutzername bleibt wie vorgegeben admin. Das Beispielpasswort wird nicht in den fertigen Anwendungscode übernommen. Das ist eine Übungsklasse, keine vollständige Authentifizierungslösung. Ein Unit-Test prüft korrekte, falsche und fehlende Zugangsdaten sowie das Verhalten ohne konfigurierte Zugangsdaten.
+
+Nach Korrektur: **0 Vulnerabilities, 0 Backendbefunde, Quality Gate OK**. Alle **78 Tests** erfolgreich; Line Coverage 96,5 %, Branch Coverage 100 %.
