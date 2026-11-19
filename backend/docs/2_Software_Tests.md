@@ -127,3 +127,36 @@ BUILD SUCCESS
 
 Damit bestehen sowohl die sechs bisherigen als auch die fünf neuen Tests
 dieser Klasse. Für diese Aufgabe wurde gezielt diese Testklasse ausgeführt.
+
+## Aufgabe 4: Unit Tests für GradeService
+
+`GradeServiceTest` enthält nun zusätzlich:
+
+- Einen `@ParameterizedTest` mit `@ValueSource` für die gültigen Grenzwerte
+  1.0 und 6.0. Gespeicherter Wert und Antwort werden geprüft.
+- Einen `@ParameterizedTest` für 0.99 und 6.01: Beide Werte lösen HTTP 400
+  aus und es wird nichts gespeichert.
+- Einen `@ParameterizedTest` mit `@CsvSource` für die Rundung: 4.234 wird zu
+  4.23, 4.236 wird zu 4.24. Geprüft werden sowohl das an das Repository
+  übergebene Objekt als auch die Antwort.
+- Einen Test, bei dem `repository.save` eine Exception wirft. Der Aufrufer
+  muss genau diese Exception erhalten.
+
+### Beobachtung und Korrektur
+
+Der erste Lauf von `mvn -f backend/pom.xml test -Dtest=GradeServiceTest`
+ergab 11 Tests mit einem Fehler in der Assertion des neuen Exception-Tests
+(1 Failure, 0 Errors). Der Service warf keine Exception, obwohl das Repository
+das Speichern abgelehnt hatte. Alle Grenzwert- und Rundungsfälle bestanden.
+
+Ursache war ein leerer `catch (Exception e)`-Block in `GradeService.create`.
+Er verschluckte den Speicherfehler. Anschliessend wurde aus dem ungespeicherten
+Objekt eine Antwort erstellt, wodurch ein Erfolg vorgetäuscht werden konnte.
+
+Der unnötige `try/catch` wurde entfernt. `repository.save` wird direkt
+aufgerufen; Fehler werden unverändert an den Aufrufer weitergegeben.
+Andere Teile des Services wurden nicht geändert.
+
+Verifikation nach der Korrektur am 19.11.2026: `make test` erfolgreich,
+**56 Tests, 0 Failures, 0 Errors, 0 Skipped**. Davon entfallen 11 auf
+`GradeServiceTest` (vier bisherige und sieben neue Testausführungen).
