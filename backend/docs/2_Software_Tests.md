@@ -199,3 +199,44 @@ BUILD SUCCESS
 
 Davon entfallen vier Testausführungen auf `GradeControllerTest` und 14 auf
 `SubjectControllerTest`. Für diese Aufgabe wurden gezielt beide Controller-Testklassen ausgeführt.
+
+## Aufgabe 6: Integration Test
+
+Die neue Klasse `GradeIntegrationTest` verwendet `@SpringBootTest` und
+`@AutoConfigureMockMvc`. Die HTTP-Anfragen durchlaufen Controller, Service
+und echtes Repository mit der H2-Testdatenbank. Es werden keine Services oder
+Repositories gemockt. `@Transactional` rollt die Änderungen nach jedem Test
+zurück; vor jedem Test werden die Tabellen innerhalb dieser Transaktion geleert.
+
+Vier Fälle werden geprüft:
+
+1. Für ein tatsächlich vorhandenes Fach wird eine Note erstellt (HTTP 201).
+   Repository und anschliessendes GET liefern die erstellte Note.
+2. Der Wert 7 wird mit HTTP 400 abgelehnt. Die Notentabelle bleibt leer.
+3. Der Wert 4.236 wird als 4.24 gespeichert. Nach `flush` und Leeren des
+   Persistence-Kontexts wird der Wert erneut aus der Datenbank gelesen,
+   damit die Prüfung nicht nur das bereits geladene Java-Objekt betrachtet.
+4. Eine nachweislich nicht vorhandene Fach-ID wird aktuell akzeptiert:
+   HTTP 201 und eine gespeicherte Note mit dieser Fach-ID. Auch hier wird
+   nach `flush` und Leeren des Persistence-Kontexts erneut gelesen.
+
+### Note für ein nicht vorhandenes Fach
+
+Dieses Verhalten ist für Notenkompass nicht sinnvoll: Eine Note soll einem
+existierenden Fach zugeordnet sein. Andernfalls entstehen verwaiste Datensätze,
+die keinem Fach zugeordnet und dort angezeigt oder ausgewertet werden können.
+
+Ursache: `GradeService.create` prüft nur den Wertebereich, nicht die Existenz
+des Fachs. `Grade.subjectId` ist lediglich eine Spalte mit `nullable = false`;
+es gibt keine JPA-Beziehung und im von JPA erzeugten Schema keinen Fremdschlüssel
+auf `subject`. Eine beliebige, nicht leere ID erfüllt deshalb die vorhandenen
+Prüfungen.
+
+Eine sinnvolle Verbesserung wäre eine Existenzprüfung mit HTTP 404 bei
+unbekanntem Fach und zusätzlich ein Datenbank-Fremdschlüssel zur Sicherung der
+referenziellen Integrität. Aufgabe 6 verlangt die Dokumentation des aktuellen
+Verhaltens; deshalb wurde dieses Verhalten hier nicht geändert.
+
+Verifikation am 19.11.2026: Zunächst bestanden alle vier Tests der neuen Klasse.
+Nach Ergänzung der erneuten Datenbankabfragen bestand auch `make test` mit
+**69 Tests, 0 Failures, 0 Errors, 0 Skipped; BUILD SUCCESS**.
