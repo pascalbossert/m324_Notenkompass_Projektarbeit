@@ -47,3 +47,51 @@ für die nächste Aufgabe benötigten Reports zu löschen.
 
 Die Tests verwenden laut `src/test/resources/application.properties` H2 mit
 `create-drop`. Docker und eine externe PostgreSQL-Datenbank werden dafür nicht benötigt.
+
+## Aufgabe 2: Test Coverage
+
+### JaCoCo-Konfiguration
+
+Das Plugin `org.jacoco:jacoco-maven-plugin:0.8.14` ist bereits im initialen
+Commit in `backend/pom.xml` unter `build/plugins` eingebunden.
+`prepare-agent` zeichnet die Ausführung auf; das Ziel `report` ist an die
+Maven-Phase `test` gebunden und erstellt den Report beim Testlauf.
+Der erfolgreiche Lauf aus Aufgabe 1 hat beide Ziele ausgeführt.
+
+HTML-Report: `backend/target/site/jacoco/index.html`.
+Maschinenlesbarer Report: `backend/target/site/jacoco/jacoco.xml`.
+Diese generierten Dateien bleiben durch `backend/.gitignore` unversioniert.
+
+### Baseline vor den neuen Tests
+
+Quelle: LINE- und BRANCH-Zähler des XML-Reports aus dem Testlauf vom
+19.11.2026 mit 44 erfolgreichen Tests, vor den Ergänzungen ab Aufgabe 3.
+Coverage = abgedeckt / (abgedeckt + nicht abgedeckt) × 100.
+
+| Package | Line Coverage | Branch Coverage |
+| --- | ---: | ---: |
+| `subject` | 22 / 37 = **59,46 %** | 2 / 6 = **33,33 %** |
+| `grade` | 33 / 36 = **91,67 %** | 5 / 6 = **83,33 %** |
+
+Die Spalte `Cov.` neben `Missed Instructions` im HTML-Report zeigt
+Instruction Coverage, nicht Line Coverage. Für die obigen Werte wurden
+ausdrücklich die LINE-Zähler ausgewertet.
+
+### Nicht abgedeckte Stellen
+
+Die folgenden Methoden haben im Baseline-Report keine abgedeckten Zeilen:
+
+| Klasse | Methode | Nicht getestetes Verhalten |
+| --- | --- | --- |
+| `SubjectService` | `update` | Fach umbenennen, Leerzeichen entfernen, unbekannte ID und Namenskonflikt behandeln. |
+| `SubjectService` | `delete` | Bestehendes Fach löschen oder unbekannte ID ablehnen. |
+| `SubjectController` | `update` | PUT-Anfrage an den Service weitergeben. |
+| `SubjectController` | `delete` | DELETE-Anfrage verarbeiten und Status 204 liefern. |
+| `GradeController` | `create` | POST-Anfrage zum Erstellen einer Note verarbeiten. |
+| `GradeController` | `list` | GET-Anfrage zum Auflisten der Noten verarbeiten. |
+| `Subject` | `setName` | Den gespeicherten Namen ändern. |
+| `Grade` | `setValue` | Den Notenwert ändern. |
+
+Es gibt somit vollständig ungetestete Methoden in mehreren Klassen; dies
+bedeutet nicht, dass jede dieser Klassen insgesamt ungetestet ist.
+Hohe Coverage allein beweist nicht die Qualität der Assertions.
