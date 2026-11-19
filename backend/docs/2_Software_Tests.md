@@ -240,3 +240,64 @@ Verhaltens; deshalb wurde dieses Verhalten hier nicht geändert.
 Verifikation am 19.11.2026: Zunächst bestanden alle vier Tests der neuen Klasse.
 Nach Ergänzung der erneuten Datenbankabfragen bestand auch `make test` mit
 **69 Tests, 0 Failures, 0 Errors, 0 Skipped; BUILD SUCCESS**.
+
+## Aufgabe 7: Tests optimieren
+
+### Parametrisierte Controller-Tests
+
+Die drei separaten POST-Tests für leeren Namen, Leerzeichen und fehlenden
+Namen wurden durch `post_invalidName_returns400AndDoesNotCallService` ersetzt.
+`@ParameterizedTest` mit `@ValueSource` liefert die drei JSON-Bodies.
+Alle drei Fälle prüfen HTTP 400 und `verifyNoInteractions(service)`.
+Die Anzahl der Testausführungen bleibt dadurch unverändert.
+
+### Laufzeiten
+
+Quelle: Surefire-XML-Reports des vollständigen Laufs vom 19.11.2026 nach
+`make clean` und `make test`.
+
+| Testklasse | Zeit in Sekunden |
+| --- | ---: |
+| `GradeControllerTest` | 4.159 |
+| `GradeIntegrationTest` | 3.869 |
+| `GradeCompassApplicationTests` | 0.464 |
+| `SubjectRepositoryTest` | 0.378 |
+| `SubjectControllerTest` | 0.359 |
+| `SubjectIntegrationTest` | 0.242 |
+| `GradeServiceTest` | 0.222 |
+| `SubjectServiceTest` | 0.101 |
+| `CreateSubjectRequestTest` | 0.032 |
+
+In diesem Lauf ist `GradeControllerTest` am langsamsten. Er läuft als erste
+Testklasse und trägt die initialen Kosten für Spring-Web-Kontext und
+Mockito-Initialisierung. `GradeIntegrationTest` startet anschliessend einen
+vollständigen Anwendungskontext mit JPA und H2 und ist ebenfalls deutlich
+langsamer als die Unit Tests. `SubjectIntegrationTest` kann den kompatiblen
+Spring-Kontext wiederverwenden. Die gemessenen Klassenzeiten hängen deshalb
+von Reihenfolge, Initialisierung und Kontext-Cache ab; sie sind kein Beweis,
+dass Controller-Tests grundsätzlich langsamer als Integrationstests sind.
+
+Optimierungsmöglichkeiten: Geschäftslogik überwiegend mit schnellen Unit
+Tests prüfen, Web-Verhalten mit `@WebMvcTest` abdecken und vollständige
+Integrationstests auf das Zusammenspiel der Komponenten konzentrieren.
+Gleiche Kontextkonfigurationen und das Vermeiden unnötiger `@DirtiesContext`
+ermöglichen Kontext-Wiederverwendung. Die vorhandenen Integrationstests
+prüfen bewusst echte Datenbankinteraktionen und wurden deshalb beibehalten.
+
+### Coverage nach den Ergänzungen
+
+Vor der Messung wurde `make clean` erfolgreich ausgeführt, um alte Klassen
+und angesammelte JaCoCo-Ausführungsdaten zu entfernen. Danach wurde
+`make test` erfolgreich ausgeführt: **69 Tests, 0 Failures, 0 Errors, 0 Skipped**.
+Die folgenden Werte stammen aus den LINE- und BRANCH-Zählern des frisch
+erzeugten `backend/target/site/jacoco/jacoco.xml`.
+
+| Package | Line Coverage | Branch Coverage |
+| --- | ---: | ---: |
+| `subject` | 37 / 37 = **100 %** | 6 / 6 = **100 %** |
+| `grade` | 35 / 36 = **97,22 %** | 6 / 6 = **100 %** |
+
+Beide Packages erfüllen damit das Ziel von mindestens 90 % Line Coverage
+und 100 % Branch Coverage. Die verbleibende nicht ausgeführte Zeile in
+`grade` ist `Grade.setValue`. Für das Erreichen des Ziels sind keine weiteren
+Tests oder Änderungen am Produktionscode nötig.
