@@ -56,3 +56,9 @@ Der Korrekturvorschlag der Regel: Zugangsdaten aus einer nicht eingecheckten Kon
 Umsetzung: AdminConfig erhält das Passwort durch Spring aus `ADMIN_PASSWORD`. Ohne gesetztes oder bei leerem Passwort wird jede Anmeldung abgelehnt. Der Benutzername bleibt wie vorgegeben admin. Das Beispielpasswort wird nicht in den fertigen Anwendungscode übernommen. Das ist eine Übungsklasse, keine vollständige Authentifizierungslösung. Ein Unit-Test prüft korrekte, falsche und fehlende Zugangsdaten sowie das Verhalten ohne konfigurierte Zugangsdaten.
 
 Nach Korrektur: **0 Vulnerabilities, 0 Backendbefunde, Quality Gate OK**. Alle **78 Tests** erfolgreich; Line Coverage 96,5 %, Branch Coverage 100 %.
+
+## 5 HTML-Regel in neuem Projekt prüfen
+
+Eigenständiges Beispiel unter `examples/linting-html`, SonarQube-Projekt `grade-compass-html-rule`. Geprüft wurde **Web:ImgWithoutAltCheck**: Bilder benötigen einen zugänglichen Namen, typischerweise durch ein alt-Attribut.
+
+Der erste Scan mit core ergab 0 Befunde, da die Regel dort nicht aktiv ist. Nach Zuweisung von Sonar way comprehensive für Web ergab der Scan genau **1 Befund in src/missing-alt.html:5**. Die Vergleichsdatei with-alt.html mit Alternativtext ergibt 0 Befunde. Beide Varianten und die Startanleitung sind eingecheckt; das absichtlich fehlerhafte Beispiel liegt ausserhalb der Sources des Hauptprojekts.
