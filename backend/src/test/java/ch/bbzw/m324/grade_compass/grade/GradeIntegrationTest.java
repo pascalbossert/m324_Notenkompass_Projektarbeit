@@ -53,10 +53,13 @@ class GradeIntegrationTest {
                 .andExpect(jsonPath("$.subjectId").value(subjectId))
                 .andExpect(jsonPath("$.value").value(5.5));
 
+        gradeRepository.flush();
+        entityManager.clear();
         Grade saved = gradeRepository.findAll().getFirst();
         assertThat(gradeRepository.count()).isEqualTo(1);
         assertThat(saved.getSubjectId()).isEqualTo(subjectId);
         assertThat(saved.getValue()).isEqualTo(5.5);
+        assertThat(saved.getComment()).isEqualTo(GradeService.DEFAULT_COMMENT);
 
         mockMvc.perform(get("/api/grades"))
                 .andExpect(status().isOk())
@@ -112,3 +115,4 @@ class GradeIntegrationTest {
         assertThat(subjectRepository.existsById(missingSubjectId)).isFalse();
     }
 }
+

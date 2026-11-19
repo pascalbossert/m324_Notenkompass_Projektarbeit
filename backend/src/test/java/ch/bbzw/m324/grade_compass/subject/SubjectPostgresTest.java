@@ -56,7 +56,9 @@ class SubjectPostgresTest {
         repository.saveAndFlush(new Subject("Mathe"));
         entityManager.clear();
 
-        assertThatThrownBy(() -> repository.saveAndFlush(new Subject("Mathe")))
+        Subject duplicate = new Subject("Mathe");
+        assertThatThrownBy(() -> repository.saveAndFlush(duplicate))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }
+
