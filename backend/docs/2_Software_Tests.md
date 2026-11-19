@@ -95,3 +95,35 @@ Die folgenden Methoden haben im Baseline-Report keine abgedeckten Zeilen:
 Es gibt somit vollständig ungetestete Methoden in mehreren Klassen; dies
 bedeutet nicht, dass jede dieser Klassen insgesamt ungetestet ist.
 Hohe Coverage allein beweist nicht die Qualität der Assertions.
+
+## Aufgabe 3: Unit Tests für SubjectService
+
+`SubjectServiceTest` wurde um fünf Tests erweitert:
+
+- `update_changesNameAndTrimsWhitespace`: Ein bestehendes Fach wird von
+  `Mathe` auf `Physik` geändert. Die Eingabe `  Physik  ` wird vor der
+  Duplikatprüfung und dem Speichern getrimmt. Gespeichertes Objekt und Antwort
+  enthalten den bereinigten Namen.
+- `update_unknownId_throwsNotFoundAndDoesNotSave`: Eine unbekannte ID löst
+  HTTP 404 aus. Es wird nichts gespeichert und keine weitere Repository-Operation ausgeführt.
+- `update_nameUsedByAnotherSubject_throwsConflictAndDoesNotSave`: Ein bereits
+  bei einem anderen Fach verwendeter Name löst HTTP 409 aus. Es wird nichts
+  gespeichert; auch der bisherige Name des geladenen Objekts bleibt erhalten.
+- `delete_existingId_deletesSubject`: Bei einer vorhandenen ID wird genau
+  dieses Fach über `deleteById` gelöscht.
+- `delete_unknownId_throwsNotFoundAndDoesNotDelete`: Eine unbekannte ID löst
+  HTTP 404 aus. Es wird keine Löschoperation ausgeführt.
+
+JUnit führt die Tests aus; Mockito ersetzt das Repository. Es wird keine
+echte Datenbank verändert. Der Produktionscode musste nicht geändert werden.
+
+Verifikation am 19.11.2026:
+
+```text
+mvn -f backend/pom.xml test -Dtest=SubjectServiceTest
+Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Damit bestehen sowohl die sechs bisherigen als auch die fünf neuen Tests
+dieser Klasse. Für diese Aufgabe wurde gezielt diese Testklasse ausgeführt.
