@@ -62,3 +62,21 @@ Nach Korrektur: **0 Vulnerabilities, 0 Backendbefunde, Quality Gate OK**. Alle *
 Eigenständiges Beispiel unter `examples/linting-html`, SonarQube-Projekt `grade-compass-html-rule`. Geprüft wurde **Web:ImgWithoutAltCheck**: Bilder benötigen einen zugänglichen Namen, typischerweise durch ein alt-Attribut.
 
 Der erste Scan mit core ergab 0 Befunde, da die Regel dort nicht aktiv ist. Nach Zuweisung von Sonar way comprehensive für Web ergab der Scan genau **1 Befund in src/missing-alt.html:5**. Die Vergleichsdatei with-alt.html mit Alternativtext ergibt 0 Befunde. Beide Varianten und die Startanleitung sind eingecheckt; das absichtlich fehlerhafte Beispiel liegt ausserhalb der Sources des Hauptprojekts.
+
+## 6 Dokumentation prüfen
+
+Erstellt wurde **M324 core with Javadoc** für Java, mit **Extend / Sonar way core** als Elternprofil. Die Vererbung wurde über die SonarQube-API bestätigt. Das Profil enthält die 263 core-Regeln plus **java:S1176 – Public types, methods and fields (API) should be documented with Javadoc** und ist dem Hauptprojekt zugewiesen. Die anderen Sprachen behalten comprehensive.
+
+| Einstellung / Stand | Javadoc-Befunde im Backend | Sonstige Befunde (Frontend) | Gesamt |
+| --- | ---: | ---: | ---: |
+| S1176 mit Standardparametern | 0 | 7 | 7 |
+| forClasses auf ** erweitert | 39 | 7 | 46 |
+| SubjectService vollständig dokumentiert | 33 | 7 | 40 |
+
+Der Standardparameter `forClasses=**.api.**` berücksichtigt nur passende API-Packages. Unsere Klassen liegen nicht in solchen Packages; deshalb entstehen zunächst keine Javadoc-Befunde. Für die aussagekräftige Prüfung wurde `forClasses=**` gesetzt. Der Ausschluss `exclusion=**.internal.**` bleibt unverändert.
+
+SubjectService hat jetzt Beschreibungen für die Klasse, das Repository-Feld, den Konstruktor und alle vier öffentlichen Methoden. Die Dokumentation enthält Parameter, Rückgabewerte sowie die Fehlerfälle 404/409. Alle sechs S1176-Befunde dieser Klasse sind beseitigt. Die übrigen 33 beziehen sich auf andere öffentliche APIs und bleiben entsprechend dem Aufgabenumfang bestehen.
+
+Abschluss: **78 Tests erfolgreich**, Line Coverage **96,5 %**, Branch Coverage **100 %**. Keine Bugs oder Vulnerabilities. Quality Gate **ERROR** aufgrund der verbliebenen neuen Javadoc-Befunde; der Scan selbst wurde erfolgreich verarbeitet. Die zusätzliche Dokumentationsregel erklärt den Unterschied zum bestandenen Gate nach Aufgabe 4.
+
+Zum Wiederherstellen der lokalen Profileinstellung: Quality Profiles > Java > neues Profil «M324 core with Javadoc» erstellen, «Sonar way core» als Parent wählen, S1176 aktivieren, forClasses auf ** setzen und dem Projekt Notenkompass zuweisen. Profile und Projektzuweisungen liegen im persistenten SonarQube-Volume, nicht im Git-Repository.
