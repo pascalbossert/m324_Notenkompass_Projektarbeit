@@ -5,6 +5,6 @@ import jakarta.validation.constraints.Size;
 
 // Shared request body for creating and renaming a subject.
 public record CreateSubjectRequest(
-        @NotBlank @Size(max = 100) String name
+        @NotBlank @Size(max = 50) String name
 ) {
 }

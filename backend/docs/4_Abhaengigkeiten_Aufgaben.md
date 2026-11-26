@@ -35,3 +35,32 @@ Der GET-Aufruf ergab **HTTP 200** mit `[]`. Compose richtet `backend_default` ei
 | Actuator im POM ergänzt | 52,9 s | Ab `COPY pom.xml` wurden alle Maven-Build-Schritte neu ausgeführt. Das Arbeitsverzeichnis im Laufzeitimage blieb im Cache, das JAR wurde neu kopiert. |
 
 Die Zeiten sind lokale Einzelmessungen und enthalten Download- und Exportzeiten. `make docker-clean` wurde ausgeführt und entfernt die markierten Übungscontainer, den Compose-Stack und die Backend-Image-Tags. Das PostgreSQL-Volume bleibt für eine spätere Verwendung erhalten.
+
+## 3 Versionen nebeneinander betreiben
+
+`make docker` erzeugt vor der Regeländerung das Image für Version 1.0. Aus dem Stand von Aufgabe 2 lässt sich dieses Image später erneut bauen. Anschliessend begrenzt `@Size(max = 50)` in `CreateSubjectRequest` die Namen beim Erstellen und Umbenennen. Die Datenbankspalte wurde für diese Übung nicht geändert.
+
+Nach der Annotation schlug von 78 Tests nur `CreateSubjectRequestTest.nameWithExactly100Characters_isAccepted` fehl. Die Grenzwerttests prüfen nun 50 akzeptierte und 51 abgelehnte Zeichen. Der Controller-Test sendet 51 Zeichen und erwartet HTTP 400. Nach der Anpassung bestand `mvn -f backend/pom.xml test` alle **78 Tests**.
+
+```sh
+# Vor der Regeländerung
+make docker
+docker tag grade-compass-backend:latest grade-compass-backend:1.0
+
+# Nach der Regeländerung
+docker build -t grade-compass-backend:2.0 backend
+docker compose -f backend/compose.yaml up -d
+docker run -d --name grade-compass-backend-v1 --label ch.bbzw.m324.exercise=dependencies --network backend_default -p 8080:8080 -e DB_URL=jdbc:postgresql://postgres:5432/gcdb grade-compass-backend:1.0
+docker run -d --name grade-compass-backend-v2 --label ch.bbzw.m324.exercise=dependencies --network backend_default -p 8081:8080 -e DB_URL=jdbc:postgresql://postgres:5432/gcdb grade-compass-backend:2.0
+```
+
+| `POST /api/subjects` mit identischem Namen aus 60 Zeichen | Ergebnis |
+| --- | --- |
+| 1.0 auf Port 8080 | HTTP 201. Das Fach wurde gespeichert. |
+| 2.0 auf Port 8081 | HTTP 400. Der Name überschreitet die neue Grenze. |
+
+Beide GET-Aufrufe lieferten das in 1.0 gespeicherte Fach. Das zeigt, dass die neue Schreibvalidierung vorhandene Datensätze nicht entfernt und beide Container dieselbe Datenbank nutzen.
+
+Für den Rollback werden die Aufrufe wieder an 1.0 auf Port 8080 geleitet. Wenn 2.0 den bisherigen Port übernommen hat, muss dort wieder ein Container mit dem Tag `1.0` und derselben Datenbankkonfiguration laufen. Beide Versionen blieben für den Vergleich gestartet.
+
+Bei einer direkten Spaltenumbenennung kann 1.0 weiterhin SQL mit dem alten Spaltennamen ausführen und beim Lesen oder Schreiben scheitern. Ein Image-Rollback setzt das Datenbankschema nicht zurück. Eine kompatible Migration legt zuerst die neue Spalte an, hält beide Spalten während der Übergangszeit konsistent und entfernt die alte Spalte erst nach Ende des Rollback-Fensters.
