@@ -20,9 +20,9 @@ linting: coverage
 
 DOCKER_EXERCISE_LABEL := ch.bbzw.m324.exercise=dependencies
 DOCKER_EXERCISE_CONTAINERS = $(shell docker ps -aq --filter label=$(DOCKER_EXERCISE_LABEL))
-DOCKER_BACKEND_IMAGES = $(shell docker image ls --format "{{.Repository}}:{{.Tag}}" --filter reference=grade-compass-backend)
+DOCKER_EXERCISE_IMAGES = $(shell docker image ls --format "{{.Repository}}:{{.Tag}}" --filter reference=grade-compass-backend --filter reference=grade-compass-frontend)
 
-.PHONY: docker docker-clean
+.PHONY: docker docker-clean docker-frontend
 
 docker:
 	docker build -t grade-compass-backend:latest backend
@@ -30,4 +30,7 @@ docker:
 docker-clean:
 	$(if $(DOCKER_EXERCISE_CONTAINERS),docker rm -f $(DOCKER_EXERCISE_CONTAINERS))
 	docker compose -f backend/compose.yaml down
-	$(if $(DOCKER_BACKEND_IMAGES),docker image rm $(DOCKER_BACKEND_IMAGES))
+	$(if $(DOCKER_EXERCISE_IMAGES),docker image rm $(DOCKER_EXERCISE_IMAGES))
+
+docker-frontend:
+	docker build -t grade-compass-frontend:latest frontend

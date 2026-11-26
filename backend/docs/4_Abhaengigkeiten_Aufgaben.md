@@ -64,3 +64,16 @@ Beide GET-Aufrufe lieferten das in 1.0 gespeicherte Fach. Das zeigt, dass die ne
 Für den Rollback werden die Aufrufe wieder an 1.0 auf Port 8080 geleitet. Wenn 2.0 den bisherigen Port übernommen hat, muss dort wieder ein Container mit dem Tag `1.0` und derselben Datenbankkonfiguration laufen. Beide Versionen blieben für den Vergleich gestartet.
 
 Bei einer direkten Spaltenumbenennung kann 1.0 weiterhin SQL mit dem alten Spaltennamen ausführen und beim Lesen oder Schreiben scheitern. Ein Image-Rollback setzt das Datenbankschema nicht zurück. Eine kompatible Migration legt zuerst die neue Spalte an, hält beide Spalten während der Übergangszeit konsistent und entfernt die alte Spalte erst nach Ende des Rollback-Fensters.
+
+## 4 Frontend als Container
+
+Node 26 installiert die Pakete mit `npm ci` und baut Angular mit `npm run build`. Die zweite Stufe kopiert `dist/frontend/browser` in das nginx-Image. Der laufende Container liefert die gebauten Dateien aus.
+
+Bei einem Direktaufruf von `/subjects` oder `/grades` gibt es keine gleichnamige Datei. `try_files $uri $uri/ /index.html` liefert dann die Startdatei aus, und Angular übernimmt das Routing.
+
+```sh
+make docker-frontend
+docker run -d --name grade-compass-frontend --label ch.bbzw.m324.exercise=dependencies -p 4200:80 grade-compass-frontend:latest
+```
+
+`nginx -t` war erfolgreich. `/`, `/subjects` und `/grades` lieferten HTTP 200. Die beiden Unterseiten wurden im Browser direkt geöffnet und zeigten ihre jeweilige Ansicht samt Daten aus dem Backend auf Port 8080. In der Vergleichsumgebung ist das Version 1.0. `make docker-clean` berücksichtigt auch den markierten Frontend-Container und das Frontend-Image.
