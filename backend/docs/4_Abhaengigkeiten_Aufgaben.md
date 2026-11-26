@@ -65,7 +65,7 @@ Für den Rollback werden die Aufrufe wieder an 1.0 auf Port 8080 geleitet. Wenn 
 
 Bei einer direkten Spaltenumbenennung kann 1.0 weiterhin SQL mit dem alten Spaltennamen ausführen und beim Lesen oder Schreiben scheitern. Ein Image-Rollback setzt das Datenbankschema nicht zurück. Eine kompatible Migration legt zuerst die neue Spalte an, hält beide Spalten während der Übergangszeit konsistent und entfernt die alte Spalte erst nach Ende des Rollback-Fensters.
 
-## 4 Frontend als Container
+## 4 Zusatzaufgabe: Frontend als Container
 
 Node 26 installiert die Pakete mit `npm ci` und baut Angular mit `npm run build`. Die zweite Stufe kopiert `dist/frontend/browser` in das nginx-Image. Der laufende Container liefert die gebauten Dateien aus.
 
