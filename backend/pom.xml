@@ -112,6 +112,17 @@
 					</execution>
 				</executions>
 			</plugin>
+		<plugin>
+			<groupId>org.graalvm.buildtools</groupId>
+			<artifactId>native-maven-plugin</artifactId>
+			<configuration>
+				<imageName>grade-compass</imageName>
+				<buildArgs>
+					<buildArg>--static-nolibc</buildArg>
+					<buildArg>-march=compatibility</buildArg>
+				</buildArgs>
+			</configuration>
+		</plugin>
 		<!-- The Make targets run these checks on demand. -->
 		<plugin>
 			<groupId>org.apache.maven.plugins</groupId>

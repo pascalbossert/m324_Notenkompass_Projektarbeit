@@ -52,3 +52,27 @@ docker-clean:
 
 docker-frontend:
 	docker build -t grade-compass-frontend:latest frontend
+
+# The native image targets run on the Linux runner.
+REGISTRY ?= ghcr.io
+REPOSITORY ?= pascalbossert/m324_notenkompass_projektarbeit
+IMAGE ?= $(REGISTRY)/$(REPOSITORY)/backend
+TAG ?= $(or $(GITHUB_SHA),local)
+
+.PHONY: native-deps native image registry-login push
+native-deps:
+	sudo apt-get update
+	sudo apt-get install -y zlib1g-dev
+
+native:
+	$(MAVEN) -B -f backend/pom.xml -Pnative native:compile -DskipTests
+
+image: native
+	docker build -f backend/Dockerfile.native --label "org.opencontainers.image.source=https://github.com/$(REPOSITORY)" -t "$(IMAGE):$(TAG)" -t "$(IMAGE):latest" backend
+
+registry-login:
+	@printf '%s\n' "$${REGISTRY_TOKEN:?Set REGISTRY_TOKEN}" | docker login "$(REGISTRY)" -u "$${REGISTRY_USER:?Set REGISTRY_USER}" --password-stdin
+
+push: registry-login
+	docker push "$(IMAGE):$(TAG)"
+	docker push "$(IMAGE):latest"
