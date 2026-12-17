@@ -11,3 +11,7 @@ Checkstyle prüft die Java-Konventionen. PMD sucht verdächtige Muster im Quellc
 ESLint verwendet die vorhandenen Angular-Regeln. Make speichert nach einem erfolgreichen `npm ci` eine Markierung unter `node_modules`. Ändert sich eine Paketdatei oder fehlt die Markierung, installiert Make neu.
 
 `make -k linting` führt lokal alle Prüfungen aus. CI verwendet pro Java-Tool einen Step und speichert die Berichte. Der ESLint-Job läuft parallel. SonarQube gehört nicht zur neuen Pipeline.
+
+## Befunde beim ersten Lauf
+
+Checkstyle meldete vier Stern-Imports. Die Dateien importieren jetzt die tatsächlich verwendeten Klassen. PMD meldete einen ungeschützten Debug-Aufruf. Die Log-Zeile liest die Argumente jetzt erst bei aktivem Debug-Level aus. SpotBugs meldete das veränderbare Array in der CORS-Konfiguration. Der Konstruktor speichert eine Kopie, damit der Aufrufer die erlaubten Origins nachträglich nicht über das übergebene Array ändern kann.
