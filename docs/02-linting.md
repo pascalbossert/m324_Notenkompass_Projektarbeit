@@ -15,3 +15,5 @@ ESLint verwendet die vorhandenen Angular-Regeln. Make speichert nach einem erfol
 ## Befunde beim ersten Lauf
 
 Checkstyle meldete vier Stern-Imports. Die Dateien importieren jetzt die tatsächlich verwendeten Klassen. PMD meldete einen ungeschützten Debug-Aufruf. Die Log-Zeile liest die Argumente jetzt erst bei aktivem Debug-Level aus. SpotBugs meldete das veränderbare Array in der CORS-Konfiguration. Der Konstruktor speichert eine Kopie, damit der Aufrufer die erlaubten Origins nachträglich nicht über das übergebene Array ändern kann.
+
+ESLint meldete elf Warnungen im Ausgangsstand. Unbenutzter Demo-Code wurde entfernt, die Auswahl eines Fachs wird mit einem strikten Null-Check geprüft, und Fehler beim Angular-Start gehen an die Fehlerbehandlung des Browsers.
