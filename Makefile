@@ -1,10 +1,6 @@
 MAVEN ?= mvn
 TEST_SELECTION ?=
 
-SONAR_HOST_URL ?= http://sonarqube:9000
-SONAR_NETWORK ?= sonar-net
-SONAR_SCANNER_IMAGE ?= sonarsource/sonar-scanner-cli
-
 .PHONY: test test-fast clean coverage linting
 
 test:
@@ -20,9 +16,25 @@ coverage:
 	mvn -f backend/pom.xml test
 	mvn -f backend/pom.xml dependency:copy-dependencies -DoutputDirectory=target/dependency
 
-# Set SONAR_TOKEN in the calling shell; Docker forwards it without printing it.
-linting: coverage
-	docker run --rm -e SONAR_HOST_URL="$(SONAR_HOST_URL)" -e SONAR_TOKEN --network $(SONAR_NETWORK) -v "$(CURDIR):/usr/src" $(SONAR_SCANNER_IMAGE)
+.PHONY: checkstyle pmd spotbugs eslint
+linting: checkstyle pmd spotbugs eslint
+
+checkstyle:
+	$(MAVEN) -B -f backend/pom.xml checkstyle:check
+
+pmd:
+	$(MAVEN) -B -f backend/pom.xml pmd:check
+
+spotbugs:
+	$(MAVEN) -B -f backend/pom.xml compile spotbugs:check
+
+# The stamp marks a successful install of the locked dependency versions.
+frontend/node_modules/.m324-installed: frontend/package-lock.json frontend/package.json
+	cd frontend && npm ci
+	node -e "require('node:fs').closeSync(require('node:fs').openSync('$@', 'w'))"
+
+eslint: frontend/node_modules/.m324-installed
+	cd frontend && npm run lint
 
 DOCKER_EXERCISE_LABEL := ch.bbzw.m324.exercise=dependencies
 DOCKER_EXERCISE_CONTAINERS = $(shell docker ps -aq --filter label=$(DOCKER_EXERCISE_LABEL))
