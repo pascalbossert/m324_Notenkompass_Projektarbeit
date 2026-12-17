@@ -1,0 +1,30 @@
+name: Notenkompass CI/CD
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+    contents: read
+
+jobs:
+    tests:
+        uses: ./.github/workflows/unittest.yml
+
+    lint:
+        uses: ./.github/workflows/lint.yml
+
+    image:
+        needs: [tests, lint]
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        permissions:
+            contents: read
+            packages: write
+        uses: ./.github/workflows/image.yml
+        secrets: inherit
+
+    pages:
+        needs: image
+        permissions:
+            contents: read
+            pages: write
+            id-token: write
+        uses: ./.github/workflows/pages.yml

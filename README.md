@@ -75,8 +75,8 @@ Die Backend-URL steht in [frontend/src/environments/](frontend/src/environments/
 ### 1. Repository klonen
 
 ```bash
-git clone https://gitlab.com/Rajethan-Ranjan/m324-grade-compass.git
-cd m324-grade-compass
+git clone https://github.com/pascalbossert/m324_Notenkompass_Projektarbeit.git
+cd m324_Notenkompass_Projektarbeit
 ```
 
 ### 2. Datenbank starten (optional)
@@ -125,48 +125,25 @@ npm start
 
 Das Frontend läuft danach auf <http://localhost:4200>.
 
-## Tests
+## Prüfungen, Builds und Deployment
 
-```bash
-# Backend (nutzt eine In-Memory-H2-Datenbank, kein Docker nötig)
-cd backend
-./mvnw test
+Die Befehle werden im Hauptverzeichnis ausgeführt. GitHub Actions ruft dieselben Make-Targets auf.
 
-# Frontend (Vitest)
-cd frontend
-npm test
+| Befehl | Zweck |
+|---|---|
+| `make test` | Backend-Tests mit PostgreSQL-Testcontainer und JaCoCo-Bericht |
+| `make test-fast` | Backend-Tests ohne Docker |
+| `make frontend-test` | Angular-Tests |
+| `make -k linting` | Checkstyle, PMD, SpotBugs und ESLint |
+| `make frontend-build` | Lokaler Angular-Produktionsbuild |
+| `make image` | Backend-Image mit GraalVM auf Linux bauen |
+| `make push` | Backend-Image in GHCR veröffentlichen |
+| `make ssh-check` | CI-Zugang zur VM prüfen |
+| `make server-setup` | Docker prüfen und die Server-Konfiguration anlegen |
+| `make deploy` | Image per SSH auf der VM starten |
+| `make pages-build` | Angular für GitHub Pages bauen |
 
-# Frontend Linting (ESLint, Warnungen brechen den Lauf nicht ab)
-cd frontend
-npm run lint
-```
-
-## Build
-
-```bash
-# Backend: ausführbares JAR in backend/target/
-cd backend
-./mvnw clean package
-
-# Frontend: Build in frontend/dist/
-cd frontend
-npm run build
-```
-
-## SonarQube
-
-Für die Code-Qualitätsanalyse gibt es einen lokalen SonarQube-Server (Community Edition). Er ist unabhängig von der
-Anwendung und wird nur bei Bedarf gestartet:
-
-```bash
-docker compose -f local/compose.yaml up -d
-```
-
-SonarQube ist danach unter <http://localhost:9000> erreichbar (der erste Start dauert einen Moment).
-Die Konfiguration steht in [local/compose.yaml](local/compose.yaml), die Daten liegen in Docker-Volumes.
-
-> Das Projekt enthält bisher nur den SonarQube-Server. Eine Analyse-Konfiguration (Projekt, Token, Scanner)
-> ist noch nicht eingerichtet.
+Die [Projektdokumentation](docs/notenkompass.md) beschreibt Hosting und Zusammenarbeit. Die nummerierten Dateien im [Ordner docs](docs/) dokumentieren die einzelnen Arbeitsschritte. [Gesamte Pipeline](docs/09-pipeline.md) zeigt, was bei Push und Pull Request läuft.
 
 ## Aufräumen
 
@@ -176,7 +153,4 @@ docker compose down
 
 # Datenbank stoppen und alle Daten löschen
 docker compose down -v
-
-# SonarQube stoppen (Daten bleiben erhalten)
-docker compose -f local/compose.yaml down
 ```

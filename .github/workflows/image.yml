@@ -1,6 +1,7 @@
 name: Backend Image
 
-on: [push, workflow_dispatch]
+on:
+    workflow_call:
 
 permissions:
     contents: read
