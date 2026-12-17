@@ -21,7 +21,9 @@ public class GradeService {
     }
 
     public GradeResponse create(CreateGradeRequest request) {
-        LOGGER.debug("Creating grade for subject {}", request.subjectId());
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug("Creating grade for subject {}", request.subjectId());
+        }
         double value = request.value();
 
         if (value < 1 || value > 6) {

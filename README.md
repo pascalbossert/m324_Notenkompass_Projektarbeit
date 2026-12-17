@@ -70,13 +70,13 @@ Die Backend-URL steht in [frontend/src/environments/](frontend/src/environments/
 - [JDK 25](https://adoptium.net/)
 - [Node.js](https://nodejs.org/) (aktuelle LTS-Version) mit npm
 - [Docker](https://docs.docker.com/get-docker/) mit Docker Compose (für die Datenbank)
-- Git
+- Git, GNU Make und Maven
 
 ### 1. Repository klonen
 
 ```bash
-git clone https://gitlab.com/Rajethan-Ranjan/m324-grade-compass.git
-cd m324-grade-compass
+git clone https://github.com/pascalbossert/m324_Notenkompass_Projektarbeit.git
+cd m324_Notenkompass_Projektarbeit
 ```
 
 ### 2. Datenbank starten (optional)
@@ -87,8 +87,7 @@ cd m324-grade-compass
 Wer die Datenbank trotzdem separat starten möchte (z. B. um sie unabhängig vom Backend laufen zu lassen):
 
 ```bash
-cd backend
-docker compose up -d
+make db-up
 ```
 
 Das startet PostgreSQL auf Port 5432 mit diesen Standardwerten:
@@ -102,8 +101,7 @@ Das startet PostgreSQL auf Port 5432 mit diesen Standardwerten:
 ### 3. Backend starten
 
 ```bash
-cd backend
-./mvnw spring-boot:run
+make backend-run
 ```
 
 Dabei wird auch die Datenbank gestartet, falls sie noch nicht läuft (siehe Schritt 2). Docker muss dafür laufen.
@@ -118,65 +116,33 @@ Erlaubte CORS-Origins lassen sich mit der Property `app.cors.allowed-origins` ä
 In einem zweiten Terminal:
 
 ```bash
-cd frontend
-npm install
-npm start
+make frontend-run
 ```
 
 Das Frontend läuft danach auf <http://localhost:4200>.
 
-## Tests
+## Prüfungen, Builds und Deployment
+
+Die Befehle werden im Hauptverzeichnis ausgeführt. GitHub Actions ruft dieselben Make-Targets auf.
+
+| Befehl | Zweck |
+|---|---|
+| `make test` | Backend-Tests mit PostgreSQL-Testcontainer und JaCoCo-Bericht |
+| `make test-fast` | Backend-Tests ohne Docker |
+| `make frontend-test` | Angular-Tests. Lokal bitte einen Checkout-Pfad ohne runde Klammern verwenden. |
+| `make -k linting` | Checkstyle, PMD, SpotBugs und ESLint |
+| `make frontend-build` | Lokaler Angular-Produktionsbuild |
+| `make image` | Backend-Image mit GraalVM auf Linux bauen |
+| `make push` | Backend-Image in GHCR veröffentlichen |
+| `make ssh-check` | CI-Zugang zur VM prüfen |
+| `make server-setup` | Docker prüfen und die Server-Konfiguration anlegen |
+| `make deploy` | Image per SSH auf der VM starten |
+| `make pages-build` | Angular für GitHub Pages bauen |
+
+Die [Projektdokumentation](docs/notenkompass.md) beschreibt Hosting und Zusammenarbeit. Die nummerierten Dateien im [Ordner docs](docs/) dokumentieren die einzelnen Arbeitsschritte. [Gesamte Pipeline](docs/09-pipeline.md) zeigt, was bei Push und Pull Request läuft.
+
+## Datenbank stoppen
 
 ```bash
-# Backend (nutzt eine In-Memory-H2-Datenbank, kein Docker nötig)
-cd backend
-./mvnw test
-
-# Frontend (Vitest)
-cd frontend
-npm test
-
-# Frontend Linting (ESLint, Warnungen brechen den Lauf nicht ab)
-cd frontend
-npm run lint
-```
-
-## Build
-
-```bash
-# Backend: ausführbares JAR in backend/target/
-cd backend
-./mvnw clean package
-
-# Frontend: Build in frontend/dist/
-cd frontend
-npm run build
-```
-
-## SonarQube
-
-Für die Code-Qualitätsanalyse gibt es einen lokalen SonarQube-Server (Community Edition). Er ist unabhängig von der
-Anwendung und wird nur bei Bedarf gestartet:
-
-```bash
-docker compose -f local/compose.yaml up -d
-```
-
-SonarQube ist danach unter <http://localhost:9000> erreichbar (der erste Start dauert einen Moment).
-Die Konfiguration steht in [local/compose.yaml](local/compose.yaml), die Daten liegen in Docker-Volumes.
-
-> Das Projekt enthält bisher nur den SonarQube-Server. Eine Analyse-Konfiguration (Projekt, Token, Scanner)
-> ist noch nicht eingerichtet.
-
-## Aufräumen
-
-```bash
-# Datenbank stoppen (im Ordner backend/)
-docker compose down
-
-# Datenbank stoppen und alle Daten löschen
-docker compose down -v
-
-# SonarQube stoppen (Daten bleiben erhalten)
-docker compose -f local/compose.yaml down
+make db-down
 ```

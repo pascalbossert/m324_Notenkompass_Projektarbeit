@@ -1,8 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-// Lint-Demo: `Observable` wird nie benutzt (@typescript-eslint/no-unused-vars).
-import { Observable, forkJoin } from 'rxjs';
+import { forkJoin } from 'rxjs';
 import { PASS_GRADE, average } from '../grades/grade-average';
 import { Grade } from '../grades/grade.model';
 import { GradeService } from '../grades/grade.service';
@@ -32,8 +31,7 @@ export class Dashboard implements OnInit {
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  // Lint-Demo: ueberfluessige Typangabe (@typescript-eslint/no-inferrable-types).
-  protected reloadCount: number = 0;
+  protected reloadCount = 0;
 
   protected readonly rows = computed<SubjectRow[]>(() =>
     this.subjects().map((subject) => {
@@ -56,14 +54,10 @@ export class Dashboard implements OnInit {
   );
 
   ngOnInit(): void {
-    // Lint-Demo: console.log (no-console).
-    console.log('Dashboard geladen');
     this.load();
   }
 
   protected load(): void {
-    // Lint-Demo: Variable wird nie gelesen (@typescript-eslint/no-unused-vars).
-    const startedAt = Date.now();
     this.reloadCount++;
     this.loading.set(true);
     forkJoin({ subjects: this.subjectService.getAll(), grades: this.gradeService.getAll() }).subscribe({
@@ -79,7 +73,4 @@ export class Dashboard implements OnInit {
       },
     });
   }
-
-  // Lint-Demo: leere Methode (@typescript-eslint/no-empty-function).
-  protected onRowClick(): void {}
 }

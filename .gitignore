@@ -1,2 +1,10 @@
 .scannerwork/
 .sonar/
+
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
+target/
+node_modules/
+.idea/
