@@ -1,11 +1,17 @@
+MAVEN ?= mvn
+TEST_SELECTION ?=
+
 SONAR_HOST_URL ?= http://sonarqube:9000
 SONAR_NETWORK ?= sonar-net
 SONAR_SCANNER_IMAGE ?= sonarsource/sonar-scanner-cli
 
-.PHONY: test clean coverage linting
+.PHONY: test test-fast clean coverage linting
 
 test:
-	mvn -f backend/pom.xml test
+	$(MAVEN) -B -f backend/pom.xml test $(TEST_SELECTION)
+
+test-fast:
+	$(MAKE) test TEST_SELECTION="-Dtest=*,!SubjectPostgresTest"
 
 clean:
 	mvn -f backend/pom.xml clean
