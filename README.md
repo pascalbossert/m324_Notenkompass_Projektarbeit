@@ -143,6 +143,6 @@ Die [Projektdokumentation](docs/notenkompass.md) beschreibt Hosting und Zusammen
 
 ## Datenbank stoppen
 
-`ash
+```bash
 make db-down
-``n
+```
