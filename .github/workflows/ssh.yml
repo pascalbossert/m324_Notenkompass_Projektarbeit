@@ -1,6 +1,13 @@
 name: SSH Connection
 
-on: workflow_dispatch
+on:
+    workflow_dispatch:
+        inputs:
+            operation:
+                description: Verify SSH or prepare the VM for deployment
+                type: choice
+                default: check
+                options: [check, setup]
 
 permissions:
     contents: read
@@ -10,10 +17,16 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v5
-            - name: Verify VM login
+            - name: Run VM check or setup
               env:
                   SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
                   SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
                   SSH_HOST: ${{ secrets.SSH_HOST }}
                   SSH_USER: ${{ secrets.SSH_USER }}
-              run: make ssh-check
+                  VM_OPERATION: ${{ inputs.operation }}
+              run: |
+                  case "$VM_OPERATION" in
+                      check) make ssh-check ;;
+                      setup) make server-setup ;;
+                      *) exit 2 ;;
+                  esac
