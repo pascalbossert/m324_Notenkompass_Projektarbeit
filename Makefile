@@ -84,3 +84,7 @@ ssh-check:
 .PHONY: server-setup
 server-setup:
 	bash deploy/with-deploy-ssh.sh setup
+
+.PHONY: deploy
+deploy:
+	bash deploy/with-deploy-ssh.sh deploy "$(IMAGE):$(TAG)" "$(REGISTRY)"
