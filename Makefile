@@ -101,3 +101,16 @@ frontend-build: frontend/node_modules/.m324-installed
 pages-build: frontend/node_modules/.m324-installed
 	cd frontend && npm run build -- --base-href "$(PAGES_BASE)"
 	node frontend/configure-pages.mjs
+
+.PHONY: db-up db-down backend-run frontend-run
+db-up:
+	docker compose -f backend/compose.yaml up -d
+
+db-down:
+	docker compose -f backend/compose.yaml down
+
+backend-run:
+	$(MAVEN) -B -f backend/pom.xml spring-boot:run
+
+frontend-run: frontend/node_modules/.m324-installed
+	cd frontend && npm start

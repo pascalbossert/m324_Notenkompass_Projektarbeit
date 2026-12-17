@@ -19,7 +19,7 @@ In PowerShell mit laufender VM ein eigenes Schlüsselpaar erstellen. Beim Passwo
 ```powershell
 $key = Join-Path $env:USERPROFILE '.ssh\m324_ci_deploy'
 ssh-keygen -t ed25519 -f $key -C 'm324-ci-deploy'
-Get-Content "${key}.pub" | ssh pascal_bossert@159.100.247.32 'umask 077; mkdir -p ~/.ssh; tr -d "\r" >> ~/.ssh/authorized_keys'
+Get-Content "${key}.pub" | ssh pascal_bossert@159.100.247.32 'umask 077; mkdir -p ~/.ssh; tr -d ''\015'' >> ~/.ssh/authorized_keys'
 ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes pascal_bossert@159.100.247.32 'hostname && whoami'
 ```
 

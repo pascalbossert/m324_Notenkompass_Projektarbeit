@@ -11,3 +11,5 @@ Die vorhandenen Java-Tests sollen bei Änderungen auf GitHub laufen. Die Testres
 Das Projekt enthält zusätzlich einen PostgreSQL-Test mit Testcontainers. `make test` behält diesen Test bei und braucht Docker. `make test-fast` ist der lokale Lauf ohne diesen Test. Die CI verwendet den vollständigen Lauf.
 
 Mockito wird beim Teststart als Java-Agent geladen. Surefire übernimmt dabei weiterhin den von JaCoCo gesetzten Agenten. So sind die Tests weder auf das nachträgliche Anhängen von Mockito an die JVM noch auf erhöhte Rechte dafür angewiesen.
+
+Der Workflow führt zusätzlich die Angular-Tests aus. In Windows kann Vitest bei runden Klammern im Checkout-Pfad die Testdateien verfehlen. In einer Arbeitskopie ohne Klammern wurden alle vier Testdateien gefunden und alle sechs Tests bestanden.

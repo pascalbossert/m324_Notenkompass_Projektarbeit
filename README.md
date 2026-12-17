@@ -70,7 +70,7 @@ Die Backend-URL steht in [frontend/src/environments/](frontend/src/environments/
 - [JDK 25](https://adoptium.net/)
 - [Node.js](https://nodejs.org/) (aktuelle LTS-Version) mit npm
 - [Docker](https://docs.docker.com/get-docker/) mit Docker Compose (für die Datenbank)
-- Git
+- Git, GNU Make und Maven
 
 ### 1. Repository klonen
 
@@ -87,8 +87,7 @@ cd m324_Notenkompass_Projektarbeit
 Wer die Datenbank trotzdem separat starten möchte (z. B. um sie unabhängig vom Backend laufen zu lassen):
 
 ```bash
-cd backend
-docker compose up -d
+make db-up
 ```
 
 Das startet PostgreSQL auf Port 5432 mit diesen Standardwerten:
@@ -102,8 +101,7 @@ Das startet PostgreSQL auf Port 5432 mit diesen Standardwerten:
 ### 3. Backend starten
 
 ```bash
-cd backend
-./mvnw spring-boot:run
+make backend-run
 ```
 
 Dabei wird auch die Datenbank gestartet, falls sie noch nicht läuft (siehe Schritt 2). Docker muss dafür laufen.
@@ -118,9 +116,7 @@ Erlaubte CORS-Origins lassen sich mit der Property `app.cors.allowed-origins` ä
 In einem zweiten Terminal:
 
 ```bash
-cd frontend
-npm install
-npm start
+make frontend-run
 ```
 
 Das Frontend läuft danach auf <http://localhost:4200>.
@@ -133,7 +129,7 @@ Die Befehle werden im Hauptverzeichnis ausgeführt. GitHub Actions ruft dieselbe
 |---|---|
 | `make test` | Backend-Tests mit PostgreSQL-Testcontainer und JaCoCo-Bericht |
 | `make test-fast` | Backend-Tests ohne Docker |
-| `make frontend-test` | Angular-Tests |
+| `make frontend-test` | Angular-Tests. Lokal bitte einen Checkout-Pfad ohne runde Klammern verwenden. |
 | `make -k linting` | Checkstyle, PMD, SpotBugs und ESLint |
 | `make frontend-build` | Lokaler Angular-Produktionsbuild |
 | `make image` | Backend-Image mit GraalVM auf Linux bauen |
@@ -145,12 +141,8 @@ Die Befehle werden im Hauptverzeichnis ausgeführt. GitHub Actions ruft dieselbe
 
 Die [Projektdokumentation](docs/notenkompass.md) beschreibt Hosting und Zusammenarbeit. Die nummerierten Dateien im [Ordner docs](docs/) dokumentieren die einzelnen Arbeitsschritte. [Gesamte Pipeline](docs/09-pipeline.md) zeigt, was bei Push und Pull Request läuft.
 
-## Aufräumen
+## Datenbank stoppen
 
-```bash
-# Datenbank stoppen (im Ordner backend/)
-docker compose down
-
-# Datenbank stoppen und alle Daten löschen
-docker compose down -v
-```
+`ash
+make db-down
+``n
