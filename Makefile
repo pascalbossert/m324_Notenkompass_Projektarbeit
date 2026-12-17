@@ -76,3 +76,7 @@ registry-login:
 push: registry-login
 	docker push "$(IMAGE):$(TAG)"
 	docker push "$(IMAGE):latest"
+
+.PHONY: ssh-check
+ssh-check:
+	bash deploy/with-deploy-ssh.sh check
