@@ -88,3 +88,16 @@ server-setup:
 .PHONY: deploy
 deploy:
 	bash deploy/with-deploy-ssh.sh deploy "$(IMAGE):$(TAG)" "$(REGISTRY)"
+
+PAGES_BASE ?= /m324_Notenkompass_Projektarbeit/
+
+.PHONY: frontend-test frontend-build pages-build
+frontend-test: frontend/node_modules/.m324-installed
+	cd frontend && npm test -- --watch=false
+
+frontend-build: frontend/node_modules/.m324-installed
+	cd frontend && npm run build
+
+pages-build: frontend/node_modules/.m324-installed
+	cd frontend && npm run build -- --base-href "$(PAGES_BASE)"
+	node frontend/configure-pages.mjs

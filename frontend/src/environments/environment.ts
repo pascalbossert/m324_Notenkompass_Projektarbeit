@@ -1,6 +1,7 @@
-// Production environment (default for `ng build`).
-// Replace the URL with the deployed backend, or override it at build time via a different file.
+// Pages supplies the API URL in a public configuration file during the build.
+const settings = globalThis as typeof globalThis & { gradeCompassApiUrl?: string };
+
 export const environment = {
   production: true,
-  apiUrl: 'http://localhost:8080',
+  apiUrl: settings.gradeCompassApiUrl ?? 'http://localhost:8080',
 };
