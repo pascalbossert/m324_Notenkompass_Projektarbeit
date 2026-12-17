@@ -80,3 +80,7 @@ push: registry-login
 .PHONY: ssh-check
 ssh-check:
 	bash deploy/with-deploy-ssh.sh check
+
+.PHONY: server-setup
+server-setup:
+	bash deploy/with-deploy-ssh.sh setup

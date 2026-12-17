@@ -21,6 +21,9 @@ case "$1" in
     check)
         ssh "${ssh_options[@]}" "$server" 'hostname && whoami'
         ;;
+    setup)
+        ssh "${ssh_options[@]}" "$server" 'bash -s' < deploy/prepare-server.sh
+        ;;
     *)
         printf 'Unknown SSH operation: %s\n' "$1" >&2
         exit 2
